@@ -12,6 +12,14 @@ Rails.application.routes.draw do
   root "pages#home"
 
   resources :posts do
-    resource :bookmark, only: [ :create, :destroy ], module: :posts
+    resource :bookmark, only: [ :create, :update, :destroy ], module: :posts
   end
+
+  resources :bookmarks, only: [] do
+    member do
+      patch :move_up
+      patch :move_down
+    end
+  end
+
 end

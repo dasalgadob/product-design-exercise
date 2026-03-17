@@ -2,7 +2,7 @@ class PostsController < ApplicationController
   before_action :set_post, only: [ :show, :edit, :update, :destroy ]
 
   def index
-    @posts = Post.includes(:bookmarks).order(created_at: :desc)
+    @posts = Post.includes(:bookmark).order(created_at: :desc)
   end
 
   def show
@@ -27,6 +27,7 @@ class PostsController < ApplicationController
 
   def update
     if @post.update(post_params)
+      handle_bookmark_params
       redirect_to @post, notice: "Post was successfully updated."
     else
       render :edit, status: :unprocessable_entity
@@ -46,5 +47,20 @@ class PostsController < ApplicationController
 
   def post_params
     params.expect(post: [ :title, :body ])
+  end
+
+  def handle_bookmark_params
+    return unless params.key?(:bookmark_active)
+
+    if params[:bookmark_active] == "1"
+      name = params[:bookmark_name].presence
+      if @post.bookmark
+        @post.bookmark.update(name: name)
+      else
+        @post.create_bookmark(name: name)
+      end
+    elsif params[:bookmark_active] == "0" && @post.bookmarked?
+      @post.bookmark.destroy
+    end
   end
 end

@@ -1,3 +1,15 @@
 <%= turbo_stream.replace dom_id(@post, :bookmark) do %>
   <%= render "posts/bookmark_button", post: @post %>
 <% end %>
+
+<%= turbo_stream.remove dom_id(@bookmark, :item) %>
+
+<% if Bookmark.count.zero? %>
+  <%= turbo_stream.append "bookmarks-list" do %>
+    <div class="col-12">
+      <p id="no-bookmarks-message" class="text-muted">
+        No bookmarks yet. Bookmark a post to see it here!
+      </p>
+    </div>
+  <% end %>
+<% end %>
