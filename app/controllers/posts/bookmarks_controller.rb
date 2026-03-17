@@ -15,6 +15,16 @@ module Posts
       end
     end
 
+    def update
+      @bookmark = @post.bookmark
+      @bookmark.update(name: params[:name])
+
+      respond_to do |format|
+        format.turbo_stream
+        format.html { redirect_back(fallback_location: @post) }
+      end
+    end
+
     def destroy
       @bookmark = @post.bookmark
       @bookmark.destroy
