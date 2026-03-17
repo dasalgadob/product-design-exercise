@@ -3,16 +3,22 @@ module Posts
     before_action :set_post
 
     def create
-      @bookmark = @post.bookmarks.create!
+      @bookmark = @post.build_bookmark(name: params[:name])
 
-      respond_to do |format|
-        format.turbo_stream
-        format.html { redirect_to @post }
+      if @bookmark.save
+        respond_to do |format|
+          format.turbo_stream
+          format.html { redirect_to @post }
+        end
+      else
+        redirect_back(fallback_location: @post, alert: @bookmark.errors.full_messages.join(", "))
       end
     end
 
     def destroy
-      @post.bookmarks.destroy_all
+      @bookmark = @post.bookmark
+      @bookmark.destroy
+      @post.reload
 
       respond_to do |format|
         format.turbo_stream

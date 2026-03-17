@@ -14,4 +14,12 @@ Rails.application.routes.draw do
   resources :posts do
     resource :bookmark, only: [ :create, :destroy ], module: :posts
   end
+
+  resources :bookmarks, only: [] do
+    member do
+      patch :move_up
+      patch :move_down
+    end
+  end
+
 end
