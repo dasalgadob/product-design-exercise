@@ -9,7 +9,7 @@ class Bookmark < ApplicationRecord
   scope :ordered, -> { order(position: :asc, created_at: :desc) }
 
   def display_name
-    name.presence || bookmarkable.title
+    name.presence || "Default"
   end
 
   def move_up
