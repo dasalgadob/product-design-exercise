@@ -1,3 +1,9 @@
 <%= turbo_stream.replace dom_id(@post, :bookmark) do %>
   <%= render "posts/bookmark_button", post: @post %>
 <% end %>
+
+<%= turbo_stream.prepend "bookmarks-list" do %>
+  <%= render "bookmarks/bookmark_item", bookmark: @bookmark %>
+<% end %>
+
+<%= turbo_stream.remove "no-bookmarks-message" %>

@@ -1,11 +1,75 @@
 <%= turbo_frame_tag dom_id(post, :bookmark) do %>
-  <% if post.bookmarks.any? %>
-    <%= button_to post_bookmark_path(post), method: :delete, class: "btn btn-link text-warning p-0" do %>
-      <i class="bi bi-bookmark-fill fs-5"></i>
-    <% end %>
+  <% if post.bookmarked? %>
+    <div class="d-flex align-items-center gap-1">
+      <%= button_to post_bookmark_path(post), method: :delete, class: "btn btn-link text-warning p-0",
+            data: { turbo_frame: "_top" } do %>
+        <i class="bi bi-bookmark-fill fs-5"></i>
+      <% end %>
+      <button class="btn btn-link text-muted p-0"
+              type="button"
+              data-bs-toggle="collapse"
+              data-bs-target="#bookmark-rename-<%= post.id %>"
+              aria-expanded="false"
+              title="Rename bookmark">
+        <i class="bi bi-pencil fs-6"></i>
+      </button>
+    </div>
+
+    <div class="collapse mt-2" id="bookmark-rename-<%= post.id %>">
+      <%= form_with url: post_bookmark_path(post), method: :patch,
+            class: "d-flex gap-2 align-items-end",
+            data: { turbo_frame: dom_id(post, :bookmark) } do |f| %>
+        <div class="flex-grow-1">
+          <label for="bookmark_rename_<%= post.id %>" class="form-label form-label-sm mb-0">
+            Rename <span class="text-muted">(optional)</span>
+          </label>
+          <%= f.text_field :name,
+                id: "bookmark_rename_#{post.id}",
+                class: "form-control form-control-sm",
+                value: post.bookmark.name,
+                placeholder: "Default",
+                maxlength: 100 %>
+        </div>
+        <%= f.submit "Save", class: "btn btn-sm btn-primary" %>
+        <button type="button"
+                class="btn btn-sm btn-outline-secondary"
+                data-bs-toggle="collapse"
+                data-bs-target="#bookmark-rename-<%= post.id %>">
+          Cancel
+        </button>
+      <% end %>
+    </div>
   <% else %>
-    <%= button_to post_bookmark_path(post), method: :post, class: "btn btn-link text-muted p-0" do %>
-      <i class="bi bi-bookmark fs-5"></i>
-    <% end %>
+    <div>
+      <button class="btn btn-link text-muted p-0"
+              type="button"
+              data-bs-toggle="collapse"
+              data-bs-target="#bookmark-collapse-<%= post.id %>"
+              aria-expanded="false">
+        <i class="bi bi-bookmark fs-5"></i>
+      </button>
+
+      <div class="collapse mt-2" id="bookmark-collapse-<%= post.id %>">
+        <%= form_with url: post_bookmark_path(post), method: :post,
+              class: "d-flex gap-2 align-items-end",
+              data: { turbo_frame: dom_id(post, :bookmark) } do |f| %>
+          <div class="flex-grow-1">
+            <label for="bookmark_name_<%= post.id %>" class="form-label form-label-sm mb-0">
+              Name <span class="text-muted">(optional)</span>
+            </label>
+            <%= f.text_field :name,
+                  id: "bookmark_name_#{post.id}",
+                  class: "form-control form-control-sm",
+                  placeholder: "Default",
+                  maxlength: 100 %>
+          </div>
+          <%= f.submit "Save", class: "btn btn-sm btn-primary" %>
+        <% end %>
+        <%= button_to post_bookmark_path(post), method: :post, class: "btn btn-sm btn-outline-secondary mt-1",
+              data: { turbo_frame: dom_id(post, :bookmark) } do %>
+          Skip
+        <% end %>
+      </div>
+    </div>
   <% end %>
 <% end %>
