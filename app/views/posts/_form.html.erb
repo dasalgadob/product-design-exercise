@@ -20,6 +20,35 @@
     <%= form.text_area :body, class: "form-control", rows: 8 %>
   </div>
 
+  <% if post.persisted? %>
+    <div class="mb-3 d-flex align-items-start gap-3"
+         data-controller="bookmark-toggle">
+      <input type="hidden" name="bookmark_active"
+             value="<%= post.bookmarked? ? '1' : '0' %>"
+             data-bookmark-toggle-target="active">
+      <div class="d-flex flex-column align-items-center gap-1">
+        <label class="form-label mb-0 small text-muted">Bookmark</label>
+        <button type="button"
+                class="btn btn-link p-0 lh-1"
+                data-action="bookmark-toggle#toggle"
+                title="<%= post.bookmarked? ? 'Remove bookmark' : 'Add bookmark' %>">
+          <i class="bi fs-4 <%= post.bookmarked? ? 'bi-bookmark-fill text-warning' : 'bi-bookmark text-muted' %>"
+             data-bookmark-toggle-target="icon"></i>
+        </button>
+      </div>
+      <div class="flex-grow-1 <%= post.bookmarked? ? '' : 'd-none' %>"
+           data-bookmark-toggle-target="nameField">
+        <label class="form-label small text-muted mb-1">Bookmark name</label>
+        <input type="text"
+               name="bookmark_name"
+               class="form-control form-control-sm"
+               value="<%= post.bookmark&.name %>"
+               placeholder="Bookmarked post"
+               maxlength="100">
+      </div>
+    </div>
+  <% end %>
+
   <div class="d-flex gap-2">
     <%= form.submit class: "btn btn-primary" %>
     <%= link_to "Cancel", posts_path, class: "btn btn-outline-secondary" %>
